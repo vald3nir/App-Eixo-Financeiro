@@ -1,58 +1,42 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
+import com.toolkit.plugs.AppEnvironmentParameters
+import com.toolkit.plugs.setupSigningConfigs
+
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.toolkit.application)
+    alias(libs.plugins.toolkit.di.hilt)
+    alias(libs.plugins.toolkit.network)
+    alias(libs.plugins.baselineprofile)
+    alias(libs.plugins.gms)
+    alias(libs.plugins.toolkit.firebase)
+    alias(libs.plugins.toolkit.supabase)
+    alias(libs.plugins.firebase.crashlytics)
+    alias(libs.plugins.google.firebase.appdistribution)
 }
 
 android {
     namespace = "br.com.controlefinanceiro"
-    compileSdk = 36
-
+    val parameters = AppEnvironmentParameters.from(envFilePath = "/home/vald3nir/Documentos/GitHub/environments/app-eixo-financeiro/param.env")
     defaultConfig {
-        applicationId = "br.com.controlefinanceiro"
-        minSdk = 26
-        targetSdk = 36
+        applicationId = namespace
         versionCode = 1
-        versionName = "1.0"
+        versionName = "2026.1.0"
+        buildConfigField("int", "DB_VERSION", versionCode.toString())
     }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
+    setupSigningConfigs(parameters = parameters)
+    buildTypes.configureEach {
+        extensions.configure<CrashlyticsExtension> {
+            mappingFileUploadEnabled = false
         }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-    buildFeatures {
-        compose = true
     }
 }
 
 dependencies {
-    implementation(libs.core.ktx)
-    implementation(libs.activity.compose)
-    implementation(platform(libs.compose.bom))
-    implementation(libs.compose.ui)
-    implementation(libs.compose.material3)
-    implementation(libs.compose.icons)
-    implementation(libs.lifecycle.viewmodel)
-    implementation(libs.lifecycle.runtime)
-    implementation(libs.navigation.compose)
-    implementation(libs.hilt.navigation.compose)
-    implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
-    ksp(libs.room.compiler)
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
-    implementation(libs.hilt.work)
-    ksp(libs.hilt.work.compiler)
-    implementation(libs.work.runtime)
-    testImplementation(libs.junit)
+    implementation(project(":toolkit:core"))
+    implementation(project(":toolkit:libs:auth"))
+}
+
+baselineProfile {
+    automaticGenerationDuringBuild = false
+    dexLayoutOptimization = true
 }
